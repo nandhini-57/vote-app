@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Biometric Voting Tracking System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #38bdf8;
+        }
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            margin: 15px auto;
+            width: 60%;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #000;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .primary { background: #22c55e; color: black; }
+        .secondary { background: #3b82f6; color: white; }
+        .danger { background: #ef4444; color: white; }
+        .warning { background: #f59e0b; color: black; }
+        table {
+            width: 90%;
+            margin: auto;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #334155;
+            padding: 8px;
+        }
+        th {
+            background: #1e40af;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Futuristic Biometric Voting Tracking System</h1>
+
+<div class="card">
+    <h2>Authentication</h2>
+    <button class="primary" onclick="scanFingerprint()">Scan Fingerprint</button>
+    <button class="secondary" onclick="scanIris()">Scan Iris</button>
+    <button class="danger" onclick="simulateDuplicate()">Simulate Duplicate</button>
+    <button class="warning" onclick="simulateFailure()">Simulate Failure</button>
+    <p id="authStatus"></p>
+</div>
+
+<div class="card">
+    <h2>Vote Casting</h2>
+    <select id="candidate">
+        <option value="Candidate A">Candidate A</option>
+        <option value="Candidate B">Candidate B</option>
+        <option value="Candidate C">Candidate C</option>
+    </select>
+    <button class="primary" onclick="castVote()">Cast Vote</button>
+    <p id="voteStatus"></p>
+</div>
+
+<div class="card">
+    <h2>System Dashboard</h2>
+    <p>Total Voters Processed: <span id="total">0</span></p>
+    <p>Successful Authentications: <span id="success">0</span></p>
+    <p>Duplicate Attempts: <span id="duplicate">0</span></p>
+    <p>Failed Authentications: <span id="failed">0</span></p>
+</div>
+
+<div class="card">
+    <h2>Admin Logs</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Method</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="logs"></tbody>
+    </table>
+</div>
+
+<script>
+let total = 0;
+let success = 0;
+let duplicate = 0;
+let failed = 0;
+let authenticated = false;
+
+function updateDashboard() {
+    document.getElementById("total").innerText = total;
+    document.getElementById("success").innerText = success;
+    document.getElementById("duplicate").innerText = duplicate;
+    document.getElementById("failed").innerText = failed;
+}
+
+function logEvent(method, status) {
+    const table = document.getElementById("logs");
+    const row = table.insertRow();
+    row.insertCell(0).innerText = new Date().toLocaleTimeString();
+    row.insertCell(1).innerText = method;
+    row.insertCell(2).innerText = status;
+}
+
+function scanFingerprint() {
+    total++;
+    if (Math.random() > 0.3) {
+        success++;
+        authenticated = true;
+        document.getElementById("authStatus").innerText = "Fingerprint Authentication Successful";
+        logEvent("Fingerprint", "Success");
+    } else {
+        failed++;
+        authenticated = false;
+        document.getElementById("authStatus").innerText = "Fingerprint Failed - Try Iris";
+        logEvent("Fingerprint", "Failed");
+    }
+    updateDashboard();
+}
+
+function scanIris() {
+    total++;
+    if (Math.random() > 0.2) {
+        success++;
+        authenticated = true;
+        document.getElementById("authStatus").innerText = "Iris Authentication Successful";
+        logEvent("Iris", "Success");
+    } else {
+        failed++;
+        authenticated = false;
+        document.getElementById("authStatus").innerText = "Iris Authentication Failed - Admin Alert";
+        logEvent("Iris", "Failed - Admin Alert");
+    }
+    updateDashboard();
+}
+
+function simulateDuplicate() {
+    total++;
+    duplicate++;
+    authenticated = false;
+    document.getElementById("authStatus").innerText = "Duplicate Vote Attempt Detected";
+    logEvent("Fingerprint", "Duplicate");
+    updateDashboard();
+}
+
+function simulateFailure() {
+    total++;
+    failed++;
+    authenticated = false;
+    document.getElementById("authStatus").innerText = "Authentication Failed - Access Denied";
+    logEvent("System", "Failure");
+    updateDashboard();
+}
+
+function castVote() {
+    if (!authenticated) {
+        document.getElementById("voteStatus").innerText = "Authenticate First!";
+        return;
+    }
+
+    const candidate = document.getElementById("candidate").value;
+    document.getElementById("voteStatus").innerText =
+        "Vote Recorded for " + candidate + " | Encrypted | Uploaded to Cloud";
+
+    logEvent("Vote Casting", "Vote Cast for " + candidate);
+    authenticated = false;
+}
+</script>
+
+</body>
+</html>
